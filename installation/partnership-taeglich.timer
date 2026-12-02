@@ -1,0 +1,9 @@
+[Unit]
+Description=Partnership: tägliches Update (Uhrzeit stellt installieren.sh ein)
+
+[Timer]
+OnCalendar=*-*-* @UHRZEIT@:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

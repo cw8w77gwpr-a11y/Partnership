@@ -1,0 +1,3 @@
+# Partnership (Teil 8): Der Benutzer partnership darf das Sicherungslaufwerk
+# über das Hilfsskript ein- und aushängen, sonst nichts.
+partnership ALL=(root) NOPASSWD: /usr/local/sbin/partnership-nfs

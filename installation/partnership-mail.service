@@ -1,0 +1,12 @@
+[Unit]
+Description=Partnership: Mail-Benachrichtigungen (schaut jede Minute in die Postfächer)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=partnership
+Group=partnership
+WorkingDirectory=/opt/partnership
+ExecStart=/opt/partnership/.venv/bin/python /opt/partnership/mail_abholen.py
+TimeoutStartSec=5min

@@ -1,0 +1,105 @@
+#!/usr/bin/python3
+"""Hilfsskript von Partnership zum Ein- und Aushängen des Sicherungslaufwerks (Teil 8).
+
+Läuft als root (per sudo). Der Benutzer partnership darf genau dieses Skript
+ohne Passwort aufrufen (/etc/sudoers.d/partnership).
+
+Es hängt immer nur am festen Punkt /mnt/partnership-nas ein und prüft Server,
+Freigabe und Ordner streng, damit über sudo nichts anderes möglich ist.
+
+Aufruf:
+    partnership-nfs einhaengen SERVER /FREIGABE ORDNER
+    partnership-nfs aushaengen
+    partnership-nfs status
+"""
+import os
+import re
+import subprocess
+import sys
+
+MOUNTPUNKT = "/mnt/partnership-nas"
+MOUNT_OPTIONEN = "soft,timeo=100,retrans=2,nosuid,nodev,noexec"
+
+SERVER_MUSTER = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$")
+FREIGABE_MUSTER = re.compile(r"^/[A-Za-z0-9._/-]{0,250}$")
+ORDNER_MUSTER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+
+
+def fehler(text, code=1):
+    print(text, file=sys.stderr)
+    sys.exit(code)
+
+
+def eingehaengt():
+    """Quelle (SERVER:/FREIGABE) des eingehängten Laufwerks oder ''."""
+    ergebnis = subprocess.run(
+        ["findmnt", "-rn", "-o", "SOURCE", "--mountpoint", MOUNTPUNKT],
+        capture_output=True, text=True,
+    )
+    return ergebnis.stdout.strip()
+
+
+def aushaengen():
+    if not eingehaengt():
+        return
+    ergebnis = subprocess.run(["umount", MOUNTPUNKT], capture_output=True, text=True, timeout=60)
+    if ergebnis.returncode != 0:
+        fehler(f"Aushängen fehlgeschlagen: {ergebnis.stderr.strip()}")
+
+
+def einhaengen(server, freigabe, ordner):
+    if not SERVER_MUSTER.match(server):
+        fehler("Ungültiger NFS-Server.", 2)
+    if not FREIGABE_MUSTER.match(freigabe) or ".." in freigabe.split("/"):
+        fehler("Ungültige Freigabe.", 2)
+    if not ORDNER_MUSTER.match(ordner):
+        fehler("Ungültiger Ordner.", 2)
+
+    quelle = f"{server}:{freigabe}"
+    vorhanden = eingehaengt()
+    if vorhanden and vorhanden != quelle:
+        aushaengen()
+    if vorhanden != quelle:
+        os.makedirs(MOUNTPUNKT, mode=0o755, exist_ok=True)
+        try:
+            ergebnis = subprocess.run(
+                ["mount", "-t", "nfs", "-o", MOUNT_OPTIONEN, quelle, MOUNTPUNKT],
+                capture_output=True, text=True, timeout=60,
+            )
+        except subprocess.TimeoutExpired:
+            fehler(f"{quelle} antwortet nicht (Zeitüberschreitung beim Einhängen).")
+        if ergebnis.returncode != 0:
+            fehler(f"Einhängen von {quelle} fehlgeschlagen: {ergebnis.stderr.strip()}")
+
+    # Den Ordner für die Sicherungen anlegen und möglichst dem aufrufenden Benutzer (partnership) geben
+    ziel = os.path.join(MOUNTPUNKT, ordner)
+    try:
+        os.makedirs(ziel, mode=0o700, exist_ok=True)
+    except OSError as e:
+        aushaengen()
+        fehler(f"Ordner {ordner} auf dem NAS konnte nicht angelegt werden: {e}")
+    try:
+        os.chown(ziel, int(os.environ["SUDO_UID"]), int(os.environ["SUDO_GID"]))
+    except PermissionError:
+        # Manche NAS erlauben root keinen Besitzerwechsel (z. B. wenn alle Zugriffe auf einen
+        # Benutzer abgebildet werden). Ob partnership trotzdem schreiben darf, zeigt der Schreibtest.
+        pass
+    except (KeyError, ValueError) as e:
+        aushaengen()
+        fehler(f"Bitte nur über sudo aufrufen ({e}).")
+
+def main(argumente):
+    if argumente[:1] == ["einhaengen"] and len(argumente) == 4:
+        einhaengen(argumente[1], argumente[2], argumente[3])
+    elif argumente == ["aushaengen"]:
+        aushaengen()
+    elif argumente == ["status"]:
+        print(eingehaengt() or "nicht eingehängt")
+    else:
+        fehler("Aufruf: partnership-nfs einhaengen SERVER /FREIGABE ORDNER | aushaengen | status", 2)
+
+
+if __name__ == "__main__":
+    if os.geteuid() != 0:
+        fehler("Dieses Skript muss als root laufen (sudo).")
+    main(sys.argv[1:])

@@ -1,0 +1,994 @@
+/* Farben (aus der Vorlage übernommen) */
+:root {
+    --verlauf-start: #8e6bbd;
+    --verlauf-ende: #eadcf8;
+    --lila-hell: #b69ad8;
+    --lila-knopf: #9565c7;
+    --lila-knopf-hover: #7544a5;
+    --lila-ueberschrift: #703d9c;
+    --lila-text: #67418b;
+    --lila-dunkel: #452268;
+    --lila-sehr-dunkel: #38234d;
+    --karte-hintergrund: #f8f2ff;
+    --weiss: #ffffff;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, var(--verlauf-start), var(--verlauf-ende));
+    color: var(--lila-text);
+    font-family: system-ui, sans-serif;
+}
+
+.karte {
+    background-color: var(--karte-hintergrund);
+    padding: 24px;
+    margin: 16px;
+    max-width: 650px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(112, 61, 156, 0.2);
+}
+
+h1 {
+    color: var(--lila-ueberschrift);
+    margin-top: 0;
+}
+
+button {
+    background-color: var(--lila-knopf);
+    color: var(--weiss);
+    border: none;
+    padding: 12px 28px;
+    font-size: 18px;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: var(--lila-knopf-hover);
+}
+/* ---------- Teil 3: Formulare, Einrichtung, Profil ---------- */
+
+/* Ein- und Ausblenden der Ansichten */
+.versteckt {
+    display: none !important;
+}
+
+body {
+    padding-top: 64px;
+    box-sizing: border-box;
+}
+
+.karte {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+h2 {
+    color: var(--lila-dunkel);
+    font-size: 20px;
+    margin-top: 28px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--lila-hell);
+    border-radius: 14px;
+    padding: 12px 16px 16px;
+    margin: 0 0 16px;
+}
+
+legend {
+    color: var(--lila-ueberschrift);
+    font-weight: 700;
+    padding: 0 6px;
+}
+
+.hinweis {
+    margin: 0;
+    font-size: 14px;
+}
+
+label {
+    color: var(--lila-dunkel);
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+input {
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid var(--lila-hell);
+    border-radius: 10px;
+    background-color: var(--weiss);
+    color: var(--lila-sehr-dunkel);
+}
+
+input:focus {
+    outline: 2px solid var(--lila-knopf);
+    outline-offset: 1px;
+}
+
+form > button {
+    margin-top: 12px;
+    align-self: flex-start;
+}
+
+.knopfreihe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.abstand-oben {
+    margin-top: 24px;
+}
+
+button.zweitrangig {
+    background-color: var(--weiss);
+    color: var(--lila-knopf);
+    border: 2px solid var(--lila-knopf);
+}
+
+button.zweitrangig:hover {
+    background-color: var(--verlauf-ende);
+}
+
+.meldung {
+    min-height: 1.4em;
+    margin: 6px 0 0;
+    color: var(--lila-dunkel);
+}
+
+.meldung.fehler {
+    font-weight: 700;
+}
+
+/* Emoji-Auswahl */
+.emoji-auswahl {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+}
+
+.emoji-knopf {
+    padding: 0;
+    aspect-ratio: 1;
+    font-size: 22px;
+    border-radius: 50%;
+    background-color: var(--weiss);
+    border: 2px solid transparent;
+}
+
+.emoji-knopf:hover {
+    background-color: var(--verlauf-ende);
+}
+
+.emoji-knopf[aria-pressed="true"] {
+    border-color: var(--lila-knopf);
+    background-color: var(--verlauf-ende);
+}
+
+/* Profil oben rechts */
+#kopfzeile {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+#knopf-profil {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 16px 4px 4px;
+    font-size: 16px;
+    background-color: var(--karte-hintergrund);
+    color: var(--lila-dunkel);
+    box-shadow: 0 2px 8px rgba(112, 61, 156, 0.2);
+}
+
+#knopf-profil:hover {
+    background-color: var(--weiss);
+}
+
+.emoji-kreis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--verlauf-ende);
+    font-size: 20px;
+}
+/* Auswahlmenü in den Einstellungen */
+.menue {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.menuepunkt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 10px 16px 10px 10px;
+    font-size: 18px;
+    text-align: left;
+    border-radius: 16px;
+    background-color: var(--weiss);
+    color: var(--lila-dunkel);
+    border: 1px solid var(--lila-hell);
+}
+
+.menuepunkt:hover {
+    background-color: var(--verlauf-ende);
+}
+/* ---------- Teil 4: Kalender ---------- */
+
+.begruessung {
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+
+.monatskopf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.monatskopf h1 {
+    margin: 0;
+    font-size: 24px;
+    text-align: center;
+}
+
+.monatsknopf {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.wochentage,
+.kalender {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.wochentage {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lila-dunkel);
+}
+
+.kalender {
+    margin-top: 6px;
+}
+
+.tag {
+    aspect-ratio: 1;
+    padding: 0;
+    font-size: 16px;
+    border-radius: 50%;
+    background-color: var(--weiss);
+    color: var(--lila-sehr-dunkel);
+    border: 2px solid transparent;
+}
+
+.tag:hover {
+    background-color: var(--verlauf-ende);
+}
+
+.tag:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tag.heute {
+    border-color: var(--lila-hell);
+    font-weight: 700;
+}
+
+.tag.gewaehlt {
+    border-color: var(--lila-dunkel);
+}
+
+.tag.periode,
+.punkt {
+    background-color: var(--lila-knopf);
+    color: var(--weiss);
+}
+
+.tag.periode:hover {
+    background-color: var(--lila-knopf-hover);
+}
+
+.legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.legende > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.punkt {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+
+#periode-knoepfe button {
+    padding: 10px 18px;
+    font-size: 16px;
+}
+
+#periode-knoepfe button[aria-pressed="true"] {
+    outline: 3px solid var(--lila-dunkel);
+    outline-offset: 2px;
+}
+/* ---------- Teil 5: Vorhersage ---------- */
+
+.vorhersage-box {
+    background-color: var(--weiss);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.vorhersage-box p {
+    margin: 4px 0 0;
+}
+
+#vorhersage-text {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--lila-ueberschrift);
+}
+
+.fruchtbar-zeile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-knopf {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 700;
+    font-style: italic;
+    border-radius: 50%;
+    background-color: var(--verlauf-ende);
+    color: var(--lila-dunkel);
+}
+
+.info-knopf:hover,
+.info-knopf[aria-expanded="true"] {
+    background-color: var(--lila-hell);
+    color: var(--weiss);
+}
+
+.info-text {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--lila-hell);
+    background-color: var(--karte-hintergrund);
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+}
+
+.hinweis.klein {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* Kalender: vorhergesagte Periode, mögliche Spanne, fruchtbare Tage */
+.tag {
+    position: relative;
+}
+
+.tag.vorhersage,
+.punkt[data-art="vorhersage"] {
+    background-color: var(--lila-hell);
+    color: var(--weiss);
+}
+
+.tag.spanne,
+.punkt[data-art="spanne"] {
+    background-color: var(--verlauf-ende);
+    border: 2px dotted var(--lila-hell);
+}
+
+.punkt[data-art="spanne"] {
+    box-sizing: border-box;
+}
+
+.tag.vorhersage:disabled,
+.tag.spanne:disabled,
+.tag.fruchtbar:disabled {
+    opacity: 1;
+}
+
+.tag.fruchtbar::after,
+.punkt[data-art="fruchtbar"] {
+    background-color: var(--lila-dunkel);
+}
+
+.tag.fruchtbar::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+}
+
+.punkt[data-art="fruchtbar"] {
+    width: 6px;
+    height: 6px;
+    margin: 0 4px;
+}
+/* ---------- Teil 6: Offline ---------- */
+
+.offline-hinweis {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: var(--lila-dunkel);
+    color: var(--weiss);
+    font-size: 14px;
+}
+/* ---------- Teil 8: Sicherung und Server ---------- */
+
+.haken {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 400;
+}
+
+.haken input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--lila-knopf);
+}
+/* ---------- Teil 7c: Frage des Tages ---------- */
+
+textarea {
+    padding: 10px 12px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 1px solid var(--lila-hell);
+    border-radius: 10px;
+    background-color: var(--weiss);
+    color: var(--lila-sehr-dunkel);
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: 2px solid var(--lila-knopf);
+    outline-offset: 1px;
+}
+
+.frage-titel {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--lila-knopf);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.vorhersage-box .frage-text {
+    margin: 4px 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--lila-ueberschrift);
+}
+
+#frage-meldung:empty {
+    min-height: 0;
+    margin: 0;
+}
+
+#form-frage {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.frage-auswahl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.frage-auswahl button {
+    padding: 8px 16px;
+}
+
+.frage-auswahl button[aria-pressed="true"] {
+    background-color: var(--lila-knopf);
+    color: var(--weiss);
+}
+
+.vorhersage-box .frage-antwort {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+}
+
+.frage-antwort .emoji-kreis {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+}
+
+.fragen-liste {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.fragen-liste li {
+    background-color: var(--weiss);
+    border-radius: 14px;
+    padding: 10px 14px;
+}
+
+.fragen-liste p {
+    margin: 2px 0;
+}
+
+.fragen-text {
+    color: var(--lila-dunkel);
+    font-weight: 600;
+}
+
+button.klein-knopf {
+    margin-top: 6px;
+    padding: 6px 14px;
+    font-size: 14px;
+}
+
+input[type="range"] {
+    accent-color: var(--lila-knopf);
+    padding: 0;
+    border: none;
+    background: none;
+}
+/* ---------- Teil 10a: Tageseinträge ---------- */
+
+#eintraege-bereich {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.eintrag-karte {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background-color: var(--weiss);
+}
+
+.eintrag-karte h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: var(--lila-ueberschrift);
+}
+
+.eintrag-karte .hinweis {
+    margin: -4px 0 8px;
+}
+
+.eintrag-karte.gesperrt {
+    opacity: 0.5;
+}
+
+.eintrag-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+button.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    font-size: 15px;
+    background-color: var(--karte-hintergrund);
+    color: var(--lila-sehr-dunkel);
+    border: 2px solid transparent;
+}
+
+button.chip:hover {
+    background-color: var(--verlauf-ende);
+}
+
+button.chip[aria-pressed="true"] {
+    background-color: var(--lila-knopf);
+    color: var(--weiss);
+}
+
+button.chip:disabled {
+    cursor: not-allowed;
+}
+
+.chip-emoji {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--weiss);
+    font-size: 17px;
+}
+/* ---------- Teil 10b: Teilen ---------- */
+
+#eintraege-partner {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+#eintraege-partner h2 {
+    margin: 0;
+}
+
+#eintraege-partner-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.eintraege-ueberschrift {
+    margin: 24px 0 0;
+}
+
+span.chip-lesen {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    font-size: 15px;
+    border-radius: 30px;
+    background-color: var(--karte-hintergrund);
+    color: var(--lila-sehr-dunkel);
+}
+
+.teilen-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 12px 0;
+}
+/* ---------- Teil 10c: Sex und Notizen ---------- */
+
+.abstand-oben-klein {
+    margin-top: 12px;
+}
+
+#notiz-karte {
+    margin-top: 12px;
+}
+
+#notiz-eingabe {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.notiz-text {
+    margin: 0;
+    white-space: pre-wrap;
+    color: var(--lila-sehr-dunkel);
+}
+/* ---------- Teil 13a: Meilensteine ---------- */
+
+#kopfzeile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#knopf-meilensteine {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 22px;
+    background-color: var(--karte-hintergrund);
+    box-shadow: 0 2px 8px rgba(112, 61, 156, 0.2);
+}
+
+#knopf-meilensteine:hover {
+    background-color: var(--weiss);
+}
+
+#knopf-neuer-meilenstein:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.zeitstrahl {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0 0 0 22px;
+    border-left: 3px solid var(--lila-hell);
+}
+
+.zeitstrahl-jahr {
+    margin: 18px 0 8px -22px;
+    padding-left: 22px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--lila-ueberschrift);
+}
+
+.zeitstrahl-eintrag {
+    position: relative;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background-color: var(--weiss);
+    border-radius: 14px;
+}
+
+/* Punkt auf der Linie */
+.zeitstrahl-eintrag::before {
+    content: "";
+    position: absolute;
+    left: -31px;
+    top: 16px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background-color: var(--lila-knopf);
+    border: 2px solid var(--karte-hintergrund);
+}
+
+.zeitstrahl-eintrag h3 {
+    margin: 2px 0 4px;
+    color: var(--lila-dunkel);
+}
+
+.zeitstrahl-eintrag p {
+    margin: 2px 0;
+}
+
+.zeitstrahl-datum {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--lila-knopf);
+}
+
+/* Ab "Heute" geht die Linie gestrichelt weiter */
+.zeitstrahl-zukunft {
+    margin-top: 0;
+    border-left-style: dashed;
+}
+
+.zeitstrahl-heute {
+    position: relative;
+    padding: 6px 0 20px;
+    font-weight: 700;
+    color: var(--lila-knopf);
+}
+
+.zeitstrahl-heute::before {
+    content: "";
+    position: absolute;
+    left: -33px;
+    top: 6px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background-color: var(--karte-hintergrund);
+    border: 3px solid var(--lila-knopf);
+}
+/* ---------- Teil 13b: Bild je Meilenstein ---------- */
+
+.zeitstrahl-bild {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    margin: 6px 0;
+    border-radius: 10px;
+}
+
+#meilenstein-bild-vorschau {
+    display: block;
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 10px;
+}
+
+#meilenstein-bild {
+    margin: 6px 0 12px;
+}
+/* ---------- Teil 14a: Ort auf der Weltkarte wählen ---------- */
+
+.karte-gewaehlt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 8px;
+    color: var(--lila-sehr-dunkel);
+}
+
+.karte-gewaehlt button.klein-knopf {
+    margin-top: 0;
+}
+
+.karte-treffer {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+button.karte-treffer-knopf {
+    width: 100%;
+    padding: 8px 14px;
+    font-size: 15px;
+    text-align: left;
+    border-radius: 12px;
+}
+/* ---------- Teil 14b: Weltkarte ---------- */
+
+#knopf-weltkarte {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 22px;
+    background-color: var(--karte-hintergrund);
+    box-shadow: 0 2px 8px rgba(112, 61, 156, 0.2);
+}
+
+#knopf-weltkarte:hover {
+    background-color: var(--weiss);
+}
+
+.weltkarte {
+    display: block;
+    margin-top: 12px;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    border-radius: 12px;
+    touch-action: none;                /* Wischen und Zoomen bewegt die Karte, nicht die Seite */
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+}
+
+.weltkarte-meer {
+    fill: var(--weiss);
+}
+
+.weltkarte-laender path {
+    fill: var(--verlauf-ende);
+    stroke: var(--lila-hell);
+    stroke-width: 0.5px;
+    vector-effect: non-scaling-stroke;
+}
+
+.weltkarte-punkte circle {
+    fill: var(--lila-knopf);
+    stroke: var(--weiss);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    cursor: pointer;
+}
+
+.weltkarte-punkte circle.gewaehlt {
+    fill: var(--lila-dunkel);
+}
+
+.weltkarte-zoom {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.weltkarte-zoom button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+}
+/* ---------- Teil 15: Mail-Benachrichtigungen ---------- */
+
+select {
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid var(--lila-hell);
+    border-radius: 10px;
+    background-color: var(--weiss);
+    color: var(--lila-sehr-dunkel);
+}
+
+.mail-liste {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mail-liste details summary {
+    cursor: pointer;
+    color: var(--lila-text);
+}
+/* Teil 15b */
+.label-ersatz {
+    color: var(--lila-dunkel);
+    font-weight: 600;
+    margin: 8px 0 0;
+}
+
+#knopf-neue-regel:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Teil 15c */
+#knopf-mail {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 22px;
+    background-color: var(--karte-hintergrund);
+    box-shadow: 0 2px 8px rgba(112, 61, 156, 0.2);
+}
+
+#knopf-mail:hover {
+    background-color: var(--weiss);
+}
+
+#mailverlauf-liste a {
+    color: var(--lila-text);
+    font-weight: 600;
+}

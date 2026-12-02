@@ -1,0 +1,10 @@
+[Unit]
+Description=Partnership: jede Minute nach neuen Mails schauen
+
+[Timer]
+OnCalendar=*:*:30
+AccuracySec=5s
+Unit=partnership-mail.service
+
+[Install]
+WantedBy=timers.target

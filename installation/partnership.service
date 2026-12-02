@@ -1,0 +1,21 @@
+[Unit]
+Description=Partnership (Gunicorn)
+After=network.target
+
+[Service]
+User=partnership
+Group=partnership
+WorkingDirectory=/opt/partnership
+ExecStart=/opt/partnership/.venv/bin/gunicorn --no-control-socket --workers 2 --bind 127.0.0.1:8001 app:app
+Restart=on-failure
+
+# Absicherung
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/partnership
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

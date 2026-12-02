@@ -1,0 +1,10 @@
+[Unit]
+Description=Partnership: jede Minute prüfen, ob eine Sicherung fällig ist oder ein Knopf gedrückt wurde
+
+[Timer]
+OnCalendar=*:*:00
+AccuracySec=5s
+Unit=partnership-nas.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,16 @@
+# Partnership: Diese Dateien gehören nie ins Repository.
+# Python-Umgebung und Zwischenstände
+.venv/
+__pycache__/
+*.pyc
+# Datenbanken (liegen normalerweise in /var/lib/partnership)
+*.db
+*.db-wal
+*.db-shm
+# Schlüssel und Zertifikate (liegen in /etc/partnership und /etc/nginx/partnership)
+secret_key
+daten_key
+*.pem
+*.key
+*.crt
+*.csr

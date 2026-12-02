@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Partnership</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/static/icon-192.png" type="image/png" sizes="192x192">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
+    <meta name="theme-color" content="#8e6bbd">
+    <script src="/static/speicher.js" defer></script>
+    <script src="/static/app.js" defer></script>
+    <script src="/static/vorhersage.js" defer></script>
+    <script src="/static/kalender.js" defer></script>
+    <script src="/static/mitteilungen.js" defer></script>
+    <script src="/static/sicherung.js" defer></script>
+    <script src="/static/fragen.js" defer></script>
+    <script src="/static/eintraege.js" defer></script>
+    <script src="/static/meilensteine.js" defer></script>
+    <script src="/static/karte.js" defer></script>
+    <script src="/static/mail.js" defer></script>
+</head>
+<body>
+
+    <!-- Kopfzeile: Profil oben rechts, nur wenn angemeldet -->
+    <header id="kopfzeile" class="versteckt">
+        <button type="button" id="knopf-mail" data-oeffne="mailverlauf" aria-label="Mail-Mitteilungen">📬</button>
+        <button type="button" id="knopf-weltkarte" data-oeffne="weltkarte" aria-label="Weltkarte">🌍</button>
+        <button type="button" id="knopf-meilensteine" data-oeffne="meilensteine" aria-label="Meilensteine">📜</button>
+        <button type="button" id="knopf-profil">
+            <span id="profil-emoji" class="emoji-kreis"></span>
+            <span id="profil-name"></span>
+        </button>
+    </header>
+
+    <!-- Einrichtung beim allerersten Öffnen -->
+    <main id="ansicht-einrichtung" class="karte versteckt">
+        <h1>Partnership einrichten</h1>
+        <p>Hier legt ihr einmalig eure beiden Konten an. Danach ist dieses Menü verschwunden.</p>
+        <form id="form-einrichtung">
+            <fieldset>
+                <legend>Hauptkonto (volle Rechte)</legend>
+                <p class="hinweis">Für die Person, deren Zyklus erfasst wird.</p>
+                <label for="besitzerin-benutzername">Benutzername</label>
+                <input id="besitzerin-benutzername" autocomplete="off" required>
+                <label>Profil-Emoji</label>
+                <div class="emoji-auswahl" data-ziel="besitzerin-emoji"></div>
+                <input type="hidden" id="besitzerin-emoji">
+                <label for="besitzerin-passwort">Passwort (mindestens 12 Zeichen)</label>
+                <input id="besitzerin-passwort" type="password" autocomplete="new-password" minlength="12" required>
+                <label for="besitzerin-wiederholen">Passwort wiederholen</label>
+                <input id="besitzerin-wiederholen" type="password" autocomplete="new-password" minlength="12" required>
+            </fieldset>
+            <fieldset>
+                <legend>Partnerkonto (liest mit)</legend>
+                <p class="hinweis">Darf alles sehen, aber nur an einzelnen Stellen selbst etwas eintragen.</p>
+                <label for="partner-benutzername">Benutzername</label>
+                <input id="partner-benutzername" autocomplete="off" required>
+                <label>Profil-Emoji</label>
+                <div class="emoji-auswahl" data-ziel="partner-emoji"></div>
+                <input type="hidden" id="partner-emoji">
+                <label for="partner-passwort">Passwort (mindestens 12 Zeichen)</label>
+                <input id="partner-passwort" type="password" autocomplete="new-password" minlength="12" required>
+                <label for="partner-wiederholen">Passwort wiederholen</label>
+                <input id="partner-wiederholen" type="password" autocomplete="new-password" minlength="12" required>
+            </fieldset>
+            <button type="submit">Einrichtung abschließen</button>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+    </main>
+
+    <!-- Anmelden -->
+    <main id="ansicht-anmelden" class="karte versteckt">
+        <h1>Partnership</h1>
+        <form id="form-anmelden">
+            <label for="anmelden-benutzername">Benutzername</label>
+            <input id="anmelden-benutzername" name="benutzername" autocomplete="username" required>
+            <label for="anmelden-passwort">Passwort</label>
+            <input id="anmelden-passwort" name="passwort" type="password" autocomplete="current-password" required>
+            <button type="submit">Anmelden</button>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+    </main>
+
+    <!-- Start: Kalender -->
+    <main id="ansicht-start" class="karte versteckt">
+        <p id="offline-hinweis" class="offline-hinweis versteckt"></p>
+        <p class="begruessung">Hallo <span id="start-name"></span> · <span id="start-rolle"></span></p>
+
+        <section id="heute-box" class="vorhersage-box versteckt">
+            <p id="heute-text"></p>
+            <p id="heute-hinweis" class="hinweis"></p>
+        </section>
+
+        <section id="frage-box" class="vorhersage-box versteckt">
+            <p class="frage-titel">Frage des Tages</p>
+            <p id="frage-text" class="frage-text"></p>
+            <form id="form-frage">
+                <div id="frage-auswahl" class="frage-auswahl"></div>
+                <textarea id="frage-eingabe" rows="3" maxlength="2000" aria-label="Deine Antwort"></textarea>
+                <button type="submit">Antworten</button>
+            </form>
+            <p id="frage-meldung" class="meldung" aria-live="polite"></p>
+            <div id="frage-ergebnis" class="versteckt">
+                <p class="frage-antwort"><span id="frage-mein-emoji" class="emoji-kreis"></span><span id="frage-meine"></span></p>
+                <p id="frage-partner-zeile" class="frage-antwort"><span id="frage-partner-emoji" class="emoji-kreis"></span><span id="frage-partner"></span></p>
+            </div>
+            <p id="frage-warten" class="hinweis versteckt"></p>
+        </section>
+
+        <section class="vorhersage-box">
+            <p id="vorhersage-text"></p>
+            <p id="vorhersage-spanne" class="hinweis"></p>
+            <div class="fruchtbar-zeile">
+                <p id="vorhersage-fruchtbar" class="hinweis"></p>
+                <button type="button" id="knopf-info" class="info-knopf" aria-expanded="false"
+                        aria-controls="vorhersage-info" aria-label="Wie genau ist das?">i</button>
+            </div>
+            <div id="vorhersage-info" class="info-text versteckt">
+                <p>Alle Angaben sind Schätzungen aus euren bisherigen Einträgen. Zyklen schwanken auch bei derselben Person von Monat zu Monat.</p>
+                <p>Für die fruchtbaren Tage rechnet die App mit 10 bis 16 Tagen zwischen Eisprung und nächster Periode (Angabe des britischen Gesundheitsdienstes NHS). Ohne Messungen wie Temperatur oder Hormontests ist das ungenau.</p>
+                <p><strong>Nicht zur Verhütung geeignet.</strong></p>
+            </div>
+            <p id="vorhersage-grundlage" class="hinweis klein"></p>
+        </section>
+
+        <div class="monatskopf">
+            <button type="button" id="monat-zurueck" class="zweitrangig monatsknopf" aria-label="Vorheriger Monat">‹</button>
+            <h1 id="monat-titel"></h1>
+            <button type="button" id="monat-vor" class="zweitrangig monatsknopf" aria-label="Nächster Monat">›</button>
+        </div>
+
+        <div class="wochentage" aria-hidden="true">
+            <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+        </div>
+        <div id="kalender" class="kalender"></div>
+
+        <div class="legende">
+            <span><span class="punkt"></span>Periode</span>
+            <span><span class="punkt" data-art="vorhersage"></span>voraussichtlich</span>
+            <span><span class="punkt" data-art="spanne"></span>möglich</span>
+            <span><span class="punkt" data-art="fruchtbar"></span>fruchtbar (geschätzt)</span>
+        </div>
+
+        <section id="tag-bereich" class="versteckt">
+            <h2 id="tag-titel"></h2>
+            <p id="tag-status"></p>
+            <div id="periode-knoepfe" class="knopfreihe">
+                <button type="button" data-wahl="ja">Periode</button>
+                <button type="button" data-wahl="nein" class="zweitrangig">Keine Periode</button>
+            </div>
+            <p id="tag-meldung" class="meldung" aria-live="polite"></p>
+            <section id="eintraege-partner" class="versteckt">
+                <h2 id="eintraege-partner-titel"></h2>
+                <div id="eintraege-partner-liste"></div>
+            </section>
+            <h2 class="eintraege-ueberschrift">Deine Einträge</h2>
+            <div id="eintraege-bereich"></div>
+            <p id="eintraege-meldung" class="meldung" aria-live="polite"></p>
+            <div id="sex-abschnitt" class="versteckt">
+                <section class="eintrag-karte abstand-oben-klein">
+                    <h3>Sex</h3>
+                    <p id="sex-hinweis" class="hinweis klein"></p>
+                    <div id="sex-chips" class="eintrag-chips"></div>
+                    <p id="sex-meldung" class="meldung" aria-live="polite"></p>
+                </section>
+            </div>
+            <section id="notiz-karte" class="eintrag-karte versteckt">
+                <h3>Notizen</h3>
+                <textarea id="notiz-eingabe" rows="4" maxlength="2000" aria-label="Notizen"></textarea>
+                <p id="notiz-meldung" class="meldung" aria-live="polite"></p>
+            </section>
+        </section>
+
+        <p id="nur-lesen" class="hinweis versteckt">Die Periode trägt nur das Hauptkonto ein. Du siehst hier immer den aktuellen Stand. Deine eigenen Einträge machst du, indem du einen Tag antippst.</p>
+    </main>
+
+    <!-- Einstellungen: Auswahlmenü (Klick auf das Profil oben rechts) -->
+    <main id="ansicht-einstellungen" class="karte versteckt">
+        <h1>Einstellungen</h1>
+        <div class="menue">
+            <button type="button" class="menuepunkt" data-oeffne="emoji">
+                <span class="emoji-kreis" id="menue-emoji"></span>
+                Emoji ändern
+            </button>
+            <button type="button" class="menuepunkt" data-oeffne="zugang">
+                <span class="emoji-kreis">🔑</span>
+                Benutzername und Passwort
+            </button>
+            <button type="button" class="menuepunkt" data-oeffne="mitteilungen">
+                <span class="emoji-kreis">🔔</span>
+                Mitteilungen
+            </button>
+            <button type="button" class="menuepunkt" data-oeffne="mail">
+                <span class="emoji-kreis">📬</span>
+                Mail-Benachrichtigungen
+            </button>
+            <button type="button" class="menuepunkt" data-oeffne="sicherung">
+                <span class="emoji-kreis">🗄️</span>
+                Sicherung und Server
+            </button>
+            <button type="button" class="menuepunkt" data-oeffne="teilen">
+                <span class="emoji-kreis">👀</span>
+                Teilen
+            </button>
+            <button type="button" class="menuepunkt" data-oeffne="fragen">
+                <span class="emoji-kreis">💬</span>
+                Fragen
+            </button>
+        </div>    
+    <div class="knopfreihe abstand-oben">
+            <button type="button" class="zweitrangig" data-oeffne="start">Zurück</button>
+            <button type="button" id="knopf-abmelden" class="zweitrangig">Abmelden</button>
+        </div>
+        <p id="abmelden-meldung" class="meldung" aria-live="polite"></p>
+    </main>
+
+    <!-- Einstellungen: Emoji ändern -->
+    <main id="ansicht-emoji" class="karte versteckt">
+        <h1>Emoji ändern</h1>
+        <form id="form-emoji">
+            <div class="emoji-auswahl" data-ziel="emoji-wert"></div>
+            <input type="hidden" id="emoji-wert" name="emoji">
+            <button type="submit">Speichern</button>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="einstellungen">Zurück</button>
+    </main>
+
+    <!-- Einstellungen: Benutzername und Passwort -->
+    <main id="ansicht-zugang" class="karte versteckt">
+        <h1>Benutzername und Passwort</h1>
+
+        <h2>Benutzername ändern</h2>
+        <form id="form-benutzername">
+            <label for="neuer-benutzername">Neuer Benutzername</label>
+            <input id="neuer-benutzername" name="benutzername" autocomplete="username" required>
+            <label for="benutzername-passwort">Aktuelles Passwort zur Bestätigung</label>
+            <input id="benutzername-passwort" name="aktuelles_passwort" type="password" autocomplete="current-password" required>
+            <button type="submit">Benutzername speichern</button>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+
+        <h2>Passwort ändern</h2>
+        <form id="form-passwort">
+            <label for="passwort-alt">Aktuelles Passwort</label>
+            <input id="passwort-alt" name="aktuelles_passwort" type="password" autocomplete="current-password" required>
+            <label for="passwort-neu">Neues Passwort (mindestens 12 Zeichen)</label>
+            <input id="passwort-neu" name="neues_passwort" type="password" autocomplete="new-password" minlength="12" required>
+            <label for="passwort-wiederholen">Neues Passwort wiederholen</label>
+            <input id="passwort-wiederholen" name="wiederholen" type="password" autocomplete="new-password" minlength="12" required>
+            <button type="submit">Passwort ändern</button>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="einstellungen">Zurück</button>
+    </main>
+
+    <!-- Einstellungen: Mitteilungen -->
+    <main id="ansicht-mitteilungen" class="karte versteckt">
+        <h1>Mitteilungen</h1>
+        <p id="mitteilungen-status"></p>
+        <div class="knopfreihe">
+            <button type="button" id="knopf-push-an" class="versteckt">Mitteilungen einschalten</button>
+            <button type="button" id="knopf-push-test" class="versteckt">Test senden</button>
+            <button type="button" id="knopf-push-aus" class="zweitrangig versteckt">Ausschalten</button>
+        </div>
+        <p id="mitteilungen-meldung" class="meldung" aria-live="polite"></p>
+        <p class="hinweis">Gilt nur für dieses Gerät. Mitteilungen sind auf dem Sperrbildschirm lesbar.</p>
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="einstellungen">Zurück</button>
+    </main>
+    <!-- Einstellungen: Sicherung und Server (Teil 8) -->
+    <main id="ansicht-sicherung" class="karte versteckt">
+        <h1>Sicherung und Server</h1>
+        <form id="form-sicherung">
+            <h2>Sicherung aufs NAS</h2>
+            <label class="haken"><input type="checkbox" id="sicherung-aktiv"> Jeden Tag automatisch sichern</label>
+            <label for="sicherung-server">NFS-Server (IP-Adresse oder Name)</label>
+            <input id="sicherung-server" autocomplete="off" spellcheck="false">
+            <label for="sicherung-freigabe">Freigabe (beginnt mit /)</label>
+            <input id="sicherung-freigabe" autocomplete="off" spellcheck="false">
+            <label for="sicherung-unterordner">Ordner auf dem NAS</label>
+            <input id="sicherung-unterordner" autocomplete="off" spellcheck="false">
+            <label for="sicherung-uhrzeit">Uhrzeit</label>
+            <input id="sicherung-uhrzeit" type="time" required>
+            <label for="sicherung-tage">Sicherungen aufheben (Tage)</label>
+            <input id="sicherung-tage" type="number" min="1" max="3650" required>
+
+            <h2>Mitteilungen</h2>
+            <label for="push-kontakt">Kontakt-E-Mail für die Push-Dienste</label>
+            <input id="push-kontakt" type="email" autocomplete="email">
+            <p class="hinweis">Pflichtangabe für die Push-Dienste von Apple, Google und Microsoft. Sie geht nur an diese.</p>
+
+            <button type="submit">Speichern</button>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+
+        <div class="knopfreihe abstand-oben">
+            <button type="button" id="knopf-sicherung-test" class="zweitrangig">Verbindung testen</button>
+            <button type="button" id="knopf-sicherung-jetzt" class="zweitrangig">Jetzt sichern</button>
+        </div>
+        <p id="sicherung-anfrage-meldung" class="meldung" aria-live="polite"></p>
+
+        <h2>Letzte Sicherung</h2>
+        <p id="sicherung-status"></p>
+        <p id="sicherung-test" class="hinweis"></p>
+
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="einstellungen">Zurück</button>
+    </main>
+
+    <!-- Einstellungen: Teilen (Teil 10b) -->
+    <main id="ansicht-teilen" class="karte versteckt">
+        <h1>Teilen</h1>
+        <p>Was du hier anhakst, sieht dein Gegenüber bei deinen Tageseinträgen.</p>
+        <div id="teilen-liste" class="teilen-liste"></div>
+        <p id="teilen-meldung" class="meldung" aria-live="polite"></p>
+        <p class="hinweis">Gilt für alle Tage, auch rückwirkend. Nimmst du einen Haken weg, ist die Kategorie sofort nicht mehr zu sehen.</p>
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="einstellungen">Zurück</button>
+    </main>
+
+    <!-- Einstellungen: Fragen (Teil 7c) -->
+    <main id="ansicht-fragen" class="karte versteckt">
+        <h1>Fragen</h1>
+
+        <h2>Neue Frage</h2>
+        <form id="form-neue-frage">
+            <label for="neue-frage-text">Frage</label>
+            <input id="neue-frage-text" maxlength="300" required>
+            <label for="neue-frage-antworten">Antwortmöglichkeiten, eine pro Zeile (leer lassen für freie Antwort)</label>
+            <textarea id="neue-frage-antworten" rows="4"></textarea>
+            <label class="haken"><input type="checkbox" id="neue-frage-wiederkehrend"> Darf öfter kommen</label>
+            <div id="neue-frage-faktor-bereich" class="versteckt">
+                <label for="neue-frage-faktor">Wie oft: <span id="neue-frage-faktor-wert">5</span> (1 = selten, 10 = oft)</label>
+                <input id="neue-frage-faktor" type="range" min="1" max="10" value="5">
+            </div>
+            <button type="submit">Hinzufügen</button>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+        <p class="hinweis">Eigene Fragen kommen frühestens morgen dran, mehrere nacheinander. In dieser Liste siehst nur du deine eigenen Fragen. Kommt eine als Frage des Tages dran, seht ihr sie beide.</p>
+
+        <h2>Alle Fragen (<span id="fragen-anzahl"></span>)</h2>
+        <ul id="fragen-liste" class="fragen-liste"></ul>
+
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="einstellungen">Zurück</button>
+    </main>
+    <!-- Meilensteine: Zeitstrahl (Teil 13a) -->
+    <main id="ansicht-meilensteine" class="karte versteckt">
+        <h1>Unsere Meilensteine</h1>
+        <button type="button" id="knopf-neuer-meilenstein">Neuer Meilenstein</button>
+        <p id="meilensteine-meldung" class="meldung" aria-live="polite"></p>
+        <p id="meilensteine-leer" class="hinweis versteckt">Noch keine Meilensteine. Legt euren ersten an, zum Beispiel euer Kennenlernen.</p>
+        <ol id="meilensteine-liste" class="zeitstrahl"></ol>
+        <ol id="meilensteine-zukunft" class="zeitstrahl zeitstrahl-zukunft versteckt"></ol>
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="start">Zurück</button>
+    </main>
+
+    <!-- Meilenstein anlegen oder ändern (Teil 13a) -->
+    <main id="ansicht-meilenstein" class="karte versteckt">
+        <h1 id="meilenstein-titel-kopf">Neuer Meilenstein</h1>
+        <form id="form-meilenstein">
+            <input type="hidden" id="meilenstein-id">
+            <label for="meilenstein-datum">Datum</label>
+            <input id="meilenstein-datum" type="date" required>
+            <label for="meilenstein-uhrzeit">Uhrzeit (freiwillig)</label>
+            <input id="meilenstein-uhrzeit" type="time">
+            <label for="meilenstein-enddatum">Enddatum (freiwillig)</label>
+            <input id="meilenstein-enddatum" type="date">
+            <label for="meilenstein-endzeit">Uhrzeit Ende (freiwillig)</label>
+            <input id="meilenstein-endzeit" type="time">
+            <label for="meilenstein-titel">Titel</label>
+            <input id="meilenstein-titel" maxlength="100" required>
+            <label for="meilenstein-beschreibung">Beschreibung</label>
+            <textarea id="meilenstein-beschreibung" rows="4" maxlength="2000"></textarea>
+            <label for="meilenstein-ort">Genauer Ort</label>
+            <input id="meilenstein-ort" maxlength="200">
+            <label for="meilenstein-karte-suche">Auf der Weltkarte (freiwillig)</label>
+            <p id="meilenstein-karte-gewaehlt" class="karte-gewaehlt versteckt">
+                <span id="meilenstein-karte-name"></span>
+                <button type="button" id="meilenstein-karte-entfernen" class="zweitrangig klein-knopf">Entfernen</button>
+            </p>
+            <input id="meilenstein-karte-suche" type="search" placeholder="Stadt suchen, z. B. Dresden" autocomplete="off">
+            <ul id="meilenstein-karte-treffer" class="karte-treffer"></ul>
+            <p id="meilenstein-karte-meldung" class="hinweis klein">Ortsdaten: GeoNames (CC BY 4.0)</p>
+            <label for="meilenstein-bild">Bild (freiwillig)</label>
+            <div id="meilenstein-bild-aktuell" class="versteckt">
+                <img id="meilenstein-bild-vorschau" alt="Aktuelles Bild">
+                <label class="haken"><input type="checkbox" id="meilenstein-bild-entfernen"> Bild entfernen</label>
+            </div>
+            <input id="meilenstein-bild" type="file" accept="image/*">
+            <label class="haken"><input type="checkbox" id="meilenstein-erinnern"> Am Jahrestag erinnern</label>
+            <p class="hinweis">Ihr bekommt dann beide jedes Jahr an diesem Tag um 8 Uhr eine Mitteilung.</p>
+            <div class="knopfreihe">
+                <button type="submit">Speichern</button>
+                <button type="button" class="zweitrangig" data-oeffne="meilensteine">Abbrechen</button>
+            </div>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+    </main>
+    <!-- Weltkarte mit den Orten der Meilensteine (Teil 14b) -->
+    <main id="ansicht-weltkarte" class="karte versteckt">
+        <h1>Unsere Orte</h1>
+        <p id="weltkarte-meldung" class="meldung" aria-live="polite"></p>
+        <svg id="weltkarte-svg" class="weltkarte" viewBox="0 0 360 180" role="img" aria-label="Weltkarte mit euren Orten">
+            <rect class="weltkarte-meer" x="0" y="0" width="360" height="180"></rect>
+            <g id="weltkarte-laender" class="weltkarte-laender"></g>
+            <g id="weltkarte-punkte" class="weltkarte-punkte"></g>
+        </svg>
+        <div class="weltkarte-zoom">
+            <button type="button" id="weltkarte-naeher" class="zweitrangig" aria-label="Näher heran">+</button>
+            <button type="button" id="weltkarte-weiter" class="zweitrangig" aria-label="Weiter weg">−</button>
+            <button type="button" id="weltkarte-alles" class="zweitrangig" aria-label="Alle Orte zeigen">⤢</button>
+        </div>
+        <p class="hinweis klein">Karte: Natural Earth (gemeinfrei) · Orte: GeoNames (CC BY 4.0)</p>
+        <p id="weltkarte-leer" class="hinweis versteckt">Noch keine Orte. Wähle beim Meilenstein unter „Auf der Weltkarte“ einen Ort aus.</p>
+        <h2 id="weltkarte-liste-kopf"></h2>
+        <ul id="weltkarte-liste" class="karte-treffer weltkarte-liste"></ul>
+        <button type="button" id="weltkarte-alle-orte" class="zweitrangig klein-knopf versteckt">Alle Orte</button>
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="start">Zurück</button>
+    </main>
+    <!-- Einstellungen: Mail-Benachrichtigungen (Teil 15) -->
+    <main id="ansicht-mail" class="karte versteckt">
+        <h1>Mail-Benachrichtigungen</h1>
+        <p>Partnership schaut jede Minute in eure Postfächer. Kommt eine Mail von einem eingetragenen Absender, gibt es eine Mitteilung, und die Mail wird in einen Ordner verschoben.</p>
+        <h2>Postfächer</h2>
+        <p id="mail-meldung" class="meldung" aria-live="polite"></p>
+        <p id="postfaecher-leer" class="hinweis versteckt">Noch kein Postfach eingetragen.</p>
+        <ul id="postfaecher-liste" class="mail-liste"></ul>
+        <button type="button" id="knopf-neues-postfach">Postfach hinzufügen</button>
+        <h2>Regeln</h2>
+        <p id="regeln-leer" class="hinweis versteckt">Noch keine Regel. Eine Regel sagt, von welchen Absendern Mails gemeldet und wohin sie verschoben werden.</p>
+        <ul id="regeln-liste" class="mail-liste"></ul>
+        <button type="button" id="knopf-neue-regel">Regel hinzufügen</button>
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="einstellungen">Zurück</button>
+    </main>
+
+    <!-- Postfach anlegen oder ändern (Teil 15a) -->
+    <main id="ansicht-postfach" class="karte versteckt">
+        <h1 id="postfach-kopf">Postfach hinzufügen</h1>
+        <form id="form-postfach">
+            <input type="hidden" id="postfach-id">
+            <label for="postfach-anbieter">Anbieter</label>
+            <select id="postfach-anbieter">
+                <option value="gmail">Gmail</option>
+                <option value="icloud">iCloud (Apple)</option>
+                <option value="andere">Anderer Anbieter</option>
+            </select>
+            <p id="postfach-hilfe-gmail" class="hinweis">Gmail braucht ein App-Passwort. Das gibt es nur mit „Bestätigung in zwei Schritten“: im Google-Konto unter myaccount.google.com/apppasswords.</p>
+            <p id="postfach-hilfe-icloud" class="hinweis versteckt">iCloud braucht ein app-spezifisches Passwort: auf account.apple.com unter „Anmeldung und Sicherheit“ → „App-spezifische Passwörter“. Benutzername ist meist der Teil vor dem @, sonst die ganze Adresse.</p>
+            <label for="postfach-server">Server</label>
+            <input id="postfach-server" autocomplete="off" spellcheck="false" required>
+            <label for="postfach-port">Port</label>
+            <input id="postfach-port" type="number" min="1" max="65535" required>
+            <label for="postfach-benutzer">Benutzername (meist die Mailadresse)</label>
+            <input id="postfach-benutzer" autocomplete="off" spellcheck="false" required>
+            <label for="postfach-passwort">App-Passwort</label>
+            <input id="postfach-passwort" type="password" autocomplete="new-password">
+            <p id="postfach-passwort-hinweis" class="hinweis versteckt">Leer lassen, um das gespeicherte Passwort zu behalten.</p>
+            <p class="hinweis">Beim Speichern meldet sich Partnership zur Probe an und holt die Ordnerliste. Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt.</p>
+            <div class="knopfreihe">
+                <button type="submit">Speichern</button>
+                <button type="button" class="zweitrangig" data-oeffne="mail">Abbrechen</button>
+            </div>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+    </main>
+    <!-- Mail-Regel anlegen oder ändern (Teil 15b) -->
+    <main id="ansicht-mailregel" class="karte versteckt">
+        <h1 id="mailregel-kopf">Regel hinzufügen</h1>
+        <form id="form-mailregel">
+            <input type="hidden" id="mailregel-id">
+            <label for="mailregel-name">Name (Überschrift der Mitteilung)</label>
+            <input id="mailregel-name" maxlength="60" required placeholder="z. B. Beste Freundin gesucht">
+            <label for="mailregel-postfach">Postfach</label>
+            <select id="mailregel-postfach"></select>
+            <label for="mailregel-absender">Absender (eine Adresse pro Zeile)</label>
+            <textarea id="mailregel-absender" rows="3" spellcheck="false" placeholder="info@plattform.de&#10;@plattform.de"></textarea>
+            <p class="hinweis">Eine ganze Adresse oder nur der Teil ab dem @ für alle Adressen dieser Seite.</p>
+            <label for="mailregel-zielordner">Verschieben nach</label>
+            <select id="mailregel-zielordner"></select>
+            <label for="mailregel-schlagwoerter">Schlagwörter (mit Komma getrennt, freiwillig)</label>
+            <input id="mailregel-schlagwoerter" placeholder="z. B. Nachricht, Treffen">
+            <p class="hinweis">Gefundene Schlagwörter aus Betreff und Text stehen mit in der Mitteilung.</p>
+            <label for="mailregel-text">Text der Mitteilung (freiwillig)</label>
+            <input id="mailregel-text" maxlength="200" placeholder="z. B. Neue Nachricht auf der Plattform">
+            <label for="mailregel-website">Website (freiwillig, öffnet sich beim Antippen)</label>
+            <input id="mailregel-website" type="url" maxlength="300" placeholder="https://">
+            <p class="label-ersatz">Mitteilung an</p>
+            <div id="mailregel-empfaenger"></div>
+            <label class="haken"><input type="checkbox" id="mailregel-aktiv"> Regel ist eingeschaltet</label>
+            <div class="knopfreihe">
+                <button type="submit">Speichern</button>
+                <button type="button" class="zweitrangig" data-oeffne="mail">Abbrechen</button>
+            </div>
+            <p class="meldung" aria-live="polite"></p>
+        </form>
+    </main>
+
+    <!-- Verlauf der Mail-Mitteilungen (Teil 15c) -->
+    <main id="ansicht-mailverlauf" class="karte versteckt">
+        <h1>Mail-Mitteilungen</h1>
+        <p id="mailverlauf-meldung" class="meldung" aria-live="polite"></p>
+        <p id="mailverlauf-leer" class="hinweis versteckt"></p>
+        <ul id="mailverlauf-liste" class="mail-liste"></ul>
+        <p class="hinweis klein">Die letzten 20 Mitteilungen. Der Text der Mails wird nicht gespeichert.</p>
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="mail">Regeln bearbeiten</button>
+        <button type="button" class="zweitrangig abstand-oben" data-oeffne="start">Zurück</button>
+    </main>
+
+</body>
+</html>
