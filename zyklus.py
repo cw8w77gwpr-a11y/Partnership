@@ -13,7 +13,8 @@ ANZAHL_ZYKLEN = 6
 LUECKE_ERLAUBT = 2
 EISPRUNG_FRUEH = 16
 EISPRUNG_SPAET = 10
-
+NORMAL_MIN = 24           # Teil 19: wie vorhersage.js, für den ersten möglichen Tag
+SPANNE_MINDESTENS = 2
 
 def median(werte):
     sortiert = sorted(werte)
@@ -54,6 +55,11 @@ def stand(tage, heute):
     start, ende = perioden[-1]
     naechster_start = start + zyklus
     ergebnis = {"zyklustag": h - start + 1, "heute_eingetragen": heute.isoformat() in tage}
+    # Teil 19: Datum der nächsten Periode und erster möglicher Tag (Beginn der gepunkteten Spanne)
+    kuerzester = min(letzte_zyklen) if genug_daten else NORMAL_MIN
+    vor_spanne = max(zyklus - kuerzester, SPANNE_MINDESTENS)
+    ergebnis["naechster_start"] = date.fromordinal(naechster_start).isoformat()
+    ergebnis["moeglich_ab"] = date.fromordinal(naechster_start - vor_spanne).isoformat()
 
     # Teil 16: nach der üblichen Dauer nur noch "möglich", dann gilt die normale Meldung
     noch_moeglich = h - ende <= 1 and h - start < dauer + LUECKE_ERLAUBT

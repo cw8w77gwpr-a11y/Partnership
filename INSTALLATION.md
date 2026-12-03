@@ -30,6 +30,7 @@ Das Skript installiert die fehlenden Pakete (`python3-venv`, `nginx`, `openssl`,
 
 | Frage | Vorgabe |
 |---|---|
+| Neu installieren oder aus einer Sicherung wiederherstellen | neu installieren (siehe Abschnitt 6) |
 | Serveradresse | `partnership.home.arpa` |
 | HTTPS-Zertifikat | siehe unten |
 | Uhrzeit des täglichen Updates | 08:00 |
@@ -93,7 +94,27 @@ Die Sicherung aufs NAS stellt man im Browser ein. Sie legt `partnership_<Datum>.
 
 ## 6. Wiederherstellen auf einem neuen Server
 
-1. Abschnitt 1 und 2 wie oben. Den Code kann man statt aus dem Repository auch aus der Sicherung holen: `sudo git clone partnership_<Datum>.code.bundle /opt/partnership`.
+Man braucht eine Sicherung `partnership_<Datum>.db.gz` (auf dem NAS oder auf den Server kopiert, z. B. per `scp`) und den **passenden** `daten_key`. `vapid_private.pem` ist freiwillig.
+
+1. Code holen wie in Abschnitt 1. Statt aus dem Repository geht das auch aus der Sicherung: `sudo git clone partnership_<Datum>.code.bundle /opt/partnership`.
+2. Das Installationsskript starten und **„Aus einer Sicherung wiederherstellen“** wählen:
+   ```bash
+   sudo bash /opt/partnership/installation/installieren.sh
+   ```
+3. Die Sicherung wählen: aus einem Ordner auf dem Server oder direkt vom NAS. Für das NAS gibt man Server, Freigabe und Ordner so an wie im Browser unter „Sicherung und Server“. Das NAS wird dafür nur lesend und nur kurz eingehängt.
+4. Den `daten_key` einfügen oder den Pfad zu einer Datei angeben. Das Skript prüft, ob er zur Sicherung passt, und fragt sonst noch einmal.
+5. Auf Wunsch den Pfad zu `vapid_private.pem` angeben.
+6. Danach folgt das normale Menü (Adresse, Zertifikat, Uhrzeiten, Karte).
+
+Zurückgespielt wird erst nach der letzten Bestätigung „Jetzt einrichten?“. Bricht man vorher ab, ist nichts geändert. Eine vorhandene Datenbank und vorhandene Schlüssel löscht das Skript nicht, sondern benennt sie um in `….vor-wiederherstellung-<Datum>`.
+
+Danach meldet man sich mit den bisherigen Benutzernamen und Passwörtern an. Ohne `vapid_private.pem` schaltet man die Mitteilungen auf jedem Gerät einmal neu ein. Mit einem neuen Zertifikat („selbst“) muss die neue `partnership-ca.crt` auf jedes Gerät (Abschnitt 3).
+
+Tipp: Läuft das Skript über SSH, startet man es am besten in `tmux`. Dann läuft es weiter, auch wenn die Verbindung abbricht.
+
+### Von Hand, falls das Skript nicht hilft
+
+1. Abschnitt 1 und 2 wie oben (dabei „Neu installieren“ wählen).
 2. Dienste anhalten:
    ```bash
    sudo systemctl stop partnership.service partnership-taeglich.timer partnership-frage.timer partnership-mail.timer partnership-nas.timer
@@ -123,6 +144,19 @@ sudo bash installation/installieren.sh
 ```
 
 Das Skript übernimmt neue Python-Pakete und Units und startet die App neu. Danach die App auf den Geräten einmal schließen und neu öffnen.
+
+## 8. Deinstallieren
+
+```bash
+sudo bash /opt/partnership/installation/deinstallieren.sh
+```
+
+Das Skript bietet zwei Stufen:
+
+- **dienste:** hält Partnership an und entfernt Dienste, Timer, die nginx-Seite, die sudoers-Zeile und das NAS-Hilfsskript. Datenbank, Schlüssel und Zertifikat bleiben. Mit `installieren.sh` ist danach alles wieder da.
+- **alles:** löscht zusätzlich `/var/lib/partnership`, `/etc/partnership`, `/etc/nginx/partnership` und den Systembenutzer `partnership`. Zur Bestätigung muss man `LÖSCHEN` eintippen. Vorher zeigt das Skript, wann die letzte NAS-Sicherung lief. An die Daten kommt man danach nur noch über eine Sicherung und den passenden `daten_key`.
+
+In beiden Fällen bleiben der Code in `/opt/partnership` und die Pakete. Den Code löscht man bei Bedarf mit `sudo rm -r /opt/partnership`. Das Zertifikat auf den Geräten entfernt man dort von Hand.
 
 ## Was wo liegt
 

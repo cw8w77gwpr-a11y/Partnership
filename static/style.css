@@ -101,7 +101,8 @@ legend {
     font-size: 14px;
 }
 
-label {
+label,
+.feldname {
     color: var(--lila-dunkel);
     font-weight: 600;
     margin-top: 8px;
@@ -501,7 +502,8 @@ textarea:focus {
     outline-offset: 1px;
 }
 
-.frage-titel {
+.frage-titel,
+.zyklustag {
     font-size: 14px;
     font-weight: 700;
     color: var(--lila-knopf);
@@ -991,4 +993,21 @@ select {
 #mailverlauf-liste a {
     color: var(--lila-text);
     font-weight: 600;
+}
+
+/* Teil 20: Home-Knopf oben links, nicht auf der Startseite */
+#knopf-home {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 22px;
+    background-color: var(--karte-hintergrund);
+    box-shadow: 0 2px 8px rgba(112, 61, 156, 0.2);
+}
+
+#knopf-home:hover {
+    background-color: var(--weiss);
 }

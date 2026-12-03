@@ -44,7 +44,9 @@ PARTNER = {
     ],
 }
 
-# Für das Hauptkonto (nur an Periodentagen, alle aus der NHS-Seite zu Regelschmerzen)
+# Für das Hauptkonto: an Periodentagen Tipps aus der NHS-Seite zu Regelschmerzen,
+# sonst Ideen für euch beide (Teil 19)
+
 BESITZERIN = {
     "periode": [
         "Bei Regelschmerzen kann eine Wärmflasche auf dem Bauch helfen, in ein Tuch gewickelt.",
@@ -52,6 +54,21 @@ BESITZERIN = {
         "Bei Regelschmerzen kann leichte Bewegung helfen, zum Beispiel Spazierengehen, Yoga oder Radfahren.",
         "Bei Regelschmerzen kann es helfen, Bauch und Rücken zu massieren.",
     ],
-    "kurz_davor": [],
-    "allgemein": [],
+    "kurz_davor": [],          # leer: dann kommt ein Hinweis aus "allgemein"
+    "allgemein": [
+        "Plant zusammen einen Ausflug fürs nächste Wochenende.",
+        "Kocht heute Abend zusammen etwas, das ihr noch nie gekocht habt.",
+        "Macht einen Spaziergang und lasst die Handys zu Hause.",
+        "Spielt heute Abend ein Brett- oder Kartenspiel.",
+        "Schaut euch alte Fotos an und erzählt euch, was ihr damals erlebt habt.",
+        "Probiert ein Café oder Restaurant aus, in dem ihr noch nie wart.",
+        "Sucht euch einen Film aus, den ihr beide noch nicht kennt.",
+        "Schreib deinem Schatz zwischendurch eine liebe Nachricht.",
+        "Sag deinem Schatz heute, wofür du dankbar bist.",
+        "Mach deinem Schatz ein Kompliment, das nichts mit dem Aussehen zu tun hat.",
+        "Überrasch deinen Schatz mit Frühstück oder einem Kaffee.",
+        "Leg deinem Schatz einen Zettel mit einem lieben Satz hin.",
+        "Übernimm heute ungefragt eine Aufgabe, die sonst dein Schatz erledigt.",
+        "Umarm deinen Schatz heute einmal länger als sonst.",
+    ],
 }

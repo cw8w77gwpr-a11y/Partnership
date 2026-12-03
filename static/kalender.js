@@ -90,7 +90,14 @@ async function heuteLaden() {
         box.classList.add("versteckt");
         return;
     }
+    // Teil 19: Zyklustag nur hier in der App, nicht mehr in der Mitteilung
+    const zyklustag = ergebnis.inhalt.zyklustag;
+    const zyklustagZeile = document.getElementById("heute-zyklustag");
+    // Teil 20: Datum davor, z. B. "1. Dezember, Zyklustag 7"
+    zyklustagZeile.textContent = ergebnis.inhalt.datum + (zyklustag ? ", Zyklustag " + zyklustag : "");
+    zyklustagZeile.classList.remove("versteckt");
     document.getElementById("heute-text").textContent = ergebnis.inhalt.text;
+    document.getElementById("heute-text").classList.toggle("versteckt", !ergebnis.inhalt.text);
     document.getElementById("heute-hinweis").textContent = ergebnis.inhalt.hinweis;
     box.classList.remove("versteckt");
 }

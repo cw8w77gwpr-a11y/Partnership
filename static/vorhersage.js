@@ -126,9 +126,8 @@ function vorhersageBerechnen(tage, heuteText) {
         ergebnis.text = (tage.has(heuteText) ? "Periode läuft, Tag " : "Periode läuft vermutlich noch, Tag ")
             + (heute - letzte.start + 1) + ".";
     } else if (naechsterStart > heute) {
-        const tageBis = naechsterStart - heute;
-        ergebnis.text = "Nächste Periode voraussichtlich " + zeitraumText(naechsterStart, naechsterStart + dauer - 1)
-            + (tageBis === 1 ? " (ab morgen)." : " (in " + tageBis + " Tagen).");
+        // Teil 19: nur das Datum, ohne "in … Tagen"
+        ergebnis.text = "Nächste Periode voraussichtlich " + zeitraumText(naechsterStart, naechsterStart + dauer - 1) + ".";
     } else if (naechsterStart === heute) {
         ergebnis.text = "Periode voraussichtlich ab heute.";
     } else {

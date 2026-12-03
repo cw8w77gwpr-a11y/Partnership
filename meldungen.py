@@ -25,9 +25,22 @@ def tage_text(n):
     return "1 Tag" if n == 1 else f"{n} Tagen"
 
 
+
+# Teil 19: Datum statt "in so und so vielen Tagen"
+MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+          "August", "September", "Oktober", "November", "Dezember"]
+HINWEIS_VORLAUF = 2     # so viele Tage vor dem ersten möglichen Tag kommt der Hinweis
+
+
+def datum_text(iso):
+    """ "2026-12-18" -> "18. Dezember" (wie kurzDatum in vorhersage.js)"""
+    d = date.fromisoformat(iso)
+    return f"{d.day}. {MONATE[d.month - 1]}"
+
 def hinweis_waehlen(rolle, gruppe, tag):
     """Wählt einen Hinweis. Alle kommen der Reihe nach dran, bevor sich einer wiederholt."""
-    pool = (hinweise.BESITZERIN if rolle == "besitzerin" else hinweise.PARTNER).get(gruppe) or []
+    alle = hinweise.BESITZERIN if rolle == "besitzerin" else hinweise.PARTNER
+    pool = alle.get(gruppe) or alle.get("allgemein") or []   # Teil 19: leere Gruppe -> allgemein
     if not pool:
         return ""
     reihenfolge = list(pool)
@@ -56,25 +69,26 @@ def tagesmeldung(rolle, tage, tag):
         text = "Periode voraussichtlich ab heute."
         gruppe = "kurz_davor"
     elif art == "vorher":
-        if s["tage_bis"] == 1:
-            text = f"Zyklustag {s['zyklustag']}. Periode voraussichtlich ab morgen."
-            gruppe = "kurz_davor"
-        elif s["tage_bis"] == 2:
-            titel = "Periode voraussichtlich in 2 Tagen"
-            text = f"Zyklustag {s['zyklustag']}. Periode voraussichtlich in 2 Tagen."
-            gruppe = "kurz_davor"
+        voraussichtlich = datum_text(s["naechster_start"])
+        bis_moeglich = (date.fromisoformat(s["moeglich_ab"]) - tag).days
+        if bis_moeglich == HINWEIS_VORLAUF:
+            titel = "Periode bald möglich"
+            text = f"Periode möglich ab {datum_text(s['moeglich_ab'])}, voraussichtlich ab {voraussichtlich}."
         else:
-            text = f"Zyklustag {s['zyklustag']}. Nächste Periode voraussichtlich in {tage_text(s['tage_bis'])}."
+            text = f"Nächste Periode voraussichtlich ab {voraussichtlich}."
+        if bis_moeglich <= HINWEIS_VORLAUF:
+            gruppe = "kurz_davor"
     else:   # überfällig
         if besitzerin:
-            text = f"Zyklustag {s['zyklustag']}. Periode wäre seit {tage_text(s['tage_ueber'])} fällig."
+            text = f"Periode wäre seit {tage_text(s['tage_ueber'])} fällig."
         else:
-            text = f"Zyklustag {s['zyklustag']}."
+            text = ""   # Teil 19: Partnerkonto bekommt dann nur den Hinweis
 
     if besitzerin and s.get("fruchtbar"):
         text += " Fruchtbarer Tag, grob geschätzt. Nicht zur Verhütung geeignet."
 
-    return {"titel": titel, "text": text, "hinweis": hinweis_waehlen(rolle, gruppe, tag)}
+    return {"titel": titel, "text": text, "hinweis": hinweis_waehlen(rolle, gruppe, tag),
+            "zyklustag": s.get("zyklustag")}   # Teil 19: nur für die App, nicht für die Mitteilung
 
 
 def schon_gesendet(v, art, konto_id, tag):
@@ -96,7 +110,7 @@ def tagesupdate_senden():
         offen = [k for k in konten if not schon_gesendet(v, "tagesupdate", k["id"], tag)]
     for konto in offen:
         m = tagesmeldung(konto["rolle"], tage, tag)
-        text = m["text"] + (" " + m["hinweis"] if m["hinweis"] else "")
+        text = " ".join(t for t in (m["text"], m["hinweis"]) if t)
         gesendet, fehlerliste = an_konto_senden(konto["id"], m["titel"], text)
         print(f"{konto['rolle']}: an {gesendet} Gerät(e) gesendet", *fehlerliste)
 
@@ -121,5 +135,7 @@ def heute_anzeigen():
         if konto is None:
             return fehler("Nicht angemeldet.", 401)
         tage = alle_tage(v)
-    m = tagesmeldung(konto["rolle"], tage, heute())
-    return jsonify(text=m["text"], hinweis=m["hinweis"])
+    tag = heute()
+    m = tagesmeldung(konto["rolle"], tage, tag)
+    return jsonify(text=m["text"], hinweis=m["hinweis"], zyklustag=m["zyklustag"],
+                   datum=datum_text(tag.isoformat()))   # Teil 20: Datum für die Startseite

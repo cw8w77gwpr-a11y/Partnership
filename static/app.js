@@ -29,6 +29,9 @@ function zeige(name) {
     for (const ansicht of document.querySelectorAll("main")) {
         ansicht.classList.toggle("versteckt", ansicht.id !== "ansicht-" + name);
     }
+    // Teil 20: Home-Knopf überall außer auf der Startseite, und nur wenn angemeldet
+    const ohneHome = ["start", "einrichtung", "anmelden"].includes(name);
+    document.getElementById("knopf-home").classList.toggle("versteckt", ohneHome);
 }
 
 function meldung(formular, text, istFehler) {

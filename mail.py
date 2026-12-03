@@ -50,16 +50,16 @@ def utf7_lesen(name):
         return name
 
 
-def imap_verbinden(p):
+def imap_verbinden(p, zeitlimit=ZEITLIMIT):   # Teil 22: Zeitlimit wählbar
     """Meldet sich am Postfach an. Gibt die Verbindung zurück oder wirft ValueError mit verständlichem Text."""
     try:
-        imap = imaplib.IMAP4_SSL(p["server"], p["port"], ssl_context=ssl.create_default_context(), timeout=ZEITLIMIT)
+        imap = imaplib.IMAP4_SSL(p["server"], p["port"], ssl_context=ssl.create_default_context(), timeout=zeitlimit)
     except socket.gaierror:
         raise ValueError(f"Den Server {p['server']} gibt es nicht. Bitte die Schreibweise prüfen.")
     except ssl.SSLError as e:
         raise ValueError(f"Keine sichere Verbindung zum Server möglich ({e.reason or e}).")
     except TimeoutError:
-        raise ValueError(f"Der Server antwortet nicht (nach {ZEITLIMIT} Sekunden).")
+        raise ValueError(f"Der Server antwortet nicht (nach {zeitlimit} Sekunden).")
     except (OSError, imaplib.IMAP4.error) as e:
         raise ValueError(f"Keine Verbindung zum Server ({type(e).__name__}).")
     try:

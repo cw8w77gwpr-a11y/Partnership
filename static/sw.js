@@ -2,7 +2,7 @@
 
 // Service Worker: speichert die Dateien der App, damit Partnership auch ohne Verbindung startet.
 // Bei jeder Änderung an den Dateien die Nummer in VERSION erhöhen.
-const VERSION = "partnership-26";
+const VERSION = "partnership-29";
 const BILDER = "partnership-bilder";   // Teil 13b: angezeigte Meilenstein-Bilder für offlin
 const DATEIEN = [
     "/",

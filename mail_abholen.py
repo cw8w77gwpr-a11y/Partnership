@@ -30,6 +30,8 @@ MAX_BYTES = 200_000                           # von jeder Mail nur so viel lesen
 NACH_FEHLER_WARTEN = timedelta(minutes=15)    # nach einem Fehler erst später wieder anmelden
 VERLAUF = 20                                  # so viele Meldungen bleiben für den Verlauf (Teil 15c)
 EINZELN_BIS = 3                               # mehr Mails einer Regel auf einmal: nur eine Sammel-Mitteilung
+ZEITLIMIT_ABHOLEN = 30                        # Teil 22: Sekunden je Schritt am Mailserver (im Browser bleiben es 8)
+FEHLER_BIS_MITTEILUNG = 2                     # Teil 22: erst beim 2. Fehler hintereinander eine Mitteilung
 ZEITFORMAT = "%Y-%m-%d %H:%M:%S"
 
 
@@ -97,7 +99,7 @@ def verschieben(imap, kann, uid, ordner):
 def postfach_bearbeiten(p, regeln):
     """Gibt eine Liste von Meldungen zurück: [{"regel": r, "betreff": ..., "gefunden": [...]}]"""
     meldungen = []
-    imap = imap_verbinden(p)
+    imap = imap_verbinden(p, ZEITLIMIT_ABHOLEN)
     try:
         kann = faehigkeiten(imap)
         if imap.select("INBOX")[0] != "OK":
@@ -185,6 +187,16 @@ def fehler_melden(p, regeln, text):
     for konto_id in empfaenger:
         an_konto_senden(konto_id, "Mail-Benachrichtigungen", f"Problem mit {p['benutzer']}: {text}"[:200])
 
+def fehler_merken(p, eigene, vorher, zeit, text):
+    """Teil 22: Fehler festhalten. Eine Mitteilung kommt erst, wenn es auch beim nächsten Versuch nicht klappt."""
+    if vorher.get("ok", True):
+        nr = 1
+    else:
+        nr = vorher.get("fehler_nr", FEHLER_BIS_MITTEILUNG) + 1
+    if nr == FEHLER_BIS_MITTEILUNG:
+        fehler_melden(p, eigene, text)
+    return {"zeit": zeit, "ok": False, "text": text, "gemeldet": vorher.get("gemeldet", 0), "fehler_nr": nr}
+
 
 def hauptprogramm():
     sperre = sperre_holen()
@@ -202,24 +214,21 @@ def hauptprogramm():
             vorher = alt.get(p["id"]) or {}
             if not eigene:
                 continue
-            if not vorher.get("ok", True) and jetzt_ - datetime.strptime(vorher["zeit"], ZEITFORMAT) < NACH_FEHLER_WARTEN:
+            if (not vorher.get("ok", True) and vorher.get("fehler_nr", FEHLER_BIS_MITTEILUNG) >= FEHLER_BIS_MITTEILUNG
+                    and jetzt_ - datetime.strptime(vorher["zeit"], ZEITFORMAT) < NACH_FEHLER_WARTEN):
                 status[p["id"]] = vorher  # nach einem Fehler nicht jede Minute neu anmelden
                 continue
             try:
                 meldungen = postfach_bearbeiten(p, eigene)
             except ValueError as e:
-                status[p["id"]] = {"zeit": jetzt_.strftime(ZEITFORMAT), "ok": False, "text": str(e),
-                                   "gemeldet": vorher.get("gemeldet", 0)}
-                print(f"Postfach {p['id'][:6]}: Fehler: {e}", flush=True)
-                if vorher.get("ok", True):
-                    fehler_melden(p, eigene, str(e))
+                status[p["id"]] = fehler_merken(p, eigene, vorher, jetzt_.strftime(ZEITFORMAT), str(e))
+                print(f"Postfach {p['id'][:6]}: Fehler {status[p['id']]['fehler_nr']}: {e}", flush=True)
                 continue
             except Exception as e:        # unerwartet: festhalten, die anderen Postfächer trotzdem bearbeiten
-                status[p["id"]] = {"zeit": jetzt_.strftime(ZEITFORMAT), "ok": False,
-                                   "text": f"Unerwarteter Fehler ({type(e).__name__})", "gemeldet": vorher.get("gemeldet", 0)}
-                print(f"Postfach {p['id'][:6]}: unerwarteter Fehler {type(e).__name__}: {e}", flush=True)
-                if vorher.get("ok", True):
-                    fehler_melden(p, eigene, f"Unerwarteter Fehler ({type(e).__name__})")
+                status[p["id"]] = fehler_merken(p, eigene, vorher, jetzt_.strftime(ZEITFORMAT),
+                                                f"Unerwarteter Fehler ({type(e).__name__})")
+                print(f"Postfach {p['id'][:6]}: unerwarteter Fehler {status[p['id']]['fehler_nr']}"
+                      f" {type(e).__name__}: {e}", flush=True)
                 continue
             for r in eigene:
                 von_regel = [m for m in meldungen if m["regel"]["id"] == r["id"]]

@@ -24,6 +24,9 @@
 </head>
 <body>
 
+    <!-- Teil 20: Home-Knopf oben links, nicht auf der Startseite -->
+    <button type="button" id="knopf-home" class="versteckt" data-oeffne="start" aria-label="Startseite">🏠</button>
+
     <!-- Kopfzeile: Profil oben rechts, nur wenn angemeldet -->
     <header id="kopfzeile" class="versteckt">
         <button type="button" id="knopf-mail" data-oeffne="mailverlauf" aria-label="Mail-Mitteilungen">📬</button>
@@ -45,8 +48,8 @@
                 <p class="hinweis">Für die Person, deren Zyklus erfasst wird.</p>
                 <label for="besitzerin-benutzername">Benutzername</label>
                 <input id="besitzerin-benutzername" autocomplete="off" required>
-                <label>Profil-Emoji</label>
-                <div class="emoji-auswahl" data-ziel="besitzerin-emoji"></div>
+                <span id="besitzerin-emoji-name" class="feldname">Profil-Emoji</span>
+                <div class="emoji-auswahl" data-ziel="besitzerin-emoji" role="group" aria-labelledby="besitzerin-emoji-name"></div>
                 <input type="hidden" id="besitzerin-emoji">
                 <label for="besitzerin-passwort">Passwort (mindestens 12 Zeichen)</label>
                 <input id="besitzerin-passwort" type="password" autocomplete="new-password" minlength="12" required>
@@ -58,8 +61,8 @@
                 <p class="hinweis">Darf alles sehen, aber nur an einzelnen Stellen selbst etwas eintragen.</p>
                 <label for="partner-benutzername">Benutzername</label>
                 <input id="partner-benutzername" autocomplete="off" required>
-                <label>Profil-Emoji</label>
-                <div class="emoji-auswahl" data-ziel="partner-emoji"></div>
+                <span id="partner-emoji-name" class="feldname">Profil-Emoji</span>
+                <div class="emoji-auswahl" data-ziel="partner-emoji" role="group" aria-labelledby="partner-emoji-name"></div>
                 <input type="hidden" id="partner-emoji">
                 <label for="partner-passwort">Passwort (mindestens 12 Zeichen)</label>
                 <input id="partner-passwort" type="password" autocomplete="new-password" minlength="12" required>
@@ -90,6 +93,7 @@
         <p class="begruessung">Hallo <span id="start-name"></span> · <span id="start-rolle"></span></p>
 
         <section id="heute-box" class="vorhersage-box versteckt">
+            <p id="heute-zyklustag" class="zyklustag versteckt"></p>
             <p id="heute-text"></p>
             <p id="heute-hinweis" class="hinweis"></p>
         </section>

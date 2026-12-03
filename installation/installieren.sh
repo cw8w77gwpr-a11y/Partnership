@@ -76,12 +76,179 @@ UHR_TAEGLICH="$(wert_aus_konfig UHRZEIT_TAEGLICH "$(uhrzeit_aus_timer /etc/syste
 UHR_FRAGE="$(wert_aus_konfig UHRZEIT_FRAGE "$(uhrzeit_aus_timer /etc/systemd/system/partnership-frage.timer 06:00)")"
 HEIMORDNER="$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)"
 HEIMORDNER="${HEIMORDNER:-/root}"
+
+# ------------------------------------------------ Python-Umgebung (.venv)
+
+EIGENTUEMER="$(stat -c %U "$ORDNER")"   # wem der Programmordner gehört, dem gehört auch .venv
+if [ ! -x "$ORDNER/.venv/bin/python" ]; then
+    echo "Lege .venv an ..."
+    sudo -u "$EIGENTUEMER" python3 -m venv "$ORDNER/.venv"
+fi
+echo "Installiere Python-Pakete aus requirements.txt ..."
+sudo -u "$EIGENTUEMER" "$ORDNER/.venv/bin/pip" install -q -r "$ORDNER/requirements.txt"
+PY="$ORDNER/.venv/bin/python"
+
 # ------------------------------------------------------------------- Menü
 
 abbruch() {
     whiptail --title "$TITEL" --msgbox "Installation abgebrochen. Es wurde nichts eingerichtet." 8 60
     exit 1
 }
+
+# ------------------------------------------ Aus Sicherung wiederherstellen (Teil 23a)
+# Hier wird nur ausgewählt und geprüft. Zurückgespielt wird erst nach der letzten Bestätigung.
+
+MODUS="$(whiptail --title "$TITEL" --menu "Was möchtest du tun?" 12 76 2 \
+    "installieren"     "Neu installieren oder aktualisieren" \
+    "wiederherstellen" "Aus einer Sicherung wiederherstellen" 3>&1 1>&2 2>&3)" || abbruch
+
+WIEDER=""                 # Arbeitsordner fürs Wiederherstellen (wird am Ende gelöscht)
+NAS_PUNKT=""              # vorübergehend eingehängtes NAS
+SICHERUNG_ZEILE=""
+aufraeumen() {
+    if [ -n "$NAS_PUNKT" ]; then
+        umount "$NAS_PUNKT" 2>/dev/null || true
+        rmdir "$NAS_PUNKT" 2>/dev/null || true
+    fi
+    if [ -n "$WIEDER" ]; then
+        rm -rf "$WIEDER"
+    fi
+}
+trap aufraeumen EXIT
+
+sicherung_waehlen() {
+    # sicherung_waehlen ORDNER   (kopiert die gewählte Sicherung nach $WIEDER, 1 = keine gefunden)
+    local dateien=() eintraege=() datei
+    mapfile -t dateien < <(find "$1" -maxdepth 1 -type f -name 'partnership_*.db.gz' -printf '%f\n' 2>/dev/null | sort -r | head -n 20)
+    [ "${#dateien[@]}" -gt 0 ] || return 1
+    for datei in "${dateien[@]}"; do
+        eintraege+=("$datei" "$(du -h "$1/$datei" | cut -f1)")
+    done
+    datei="$(whiptail --title "$TITEL" --menu "Welche Sicherung? Die neueste steht oben." 20 76 10 "${eintraege[@]}" 3>&1 1>&2 2>&3)" || abbruch
+    cp "$1/$datei" "$WIEDER/sicherung.db.gz"
+    SICHERUNG_NAME="$datei"
+}
+
+if [ "$MODUS" = "wiederherstellen" ]; then
+    WIEDER="$(mktemp -d)"
+
+    # 1. Sicherung holen: aus einem Ordner oder direkt vom NAS (nur lesend eingehängt)
+    while [ ! -f "$WIEDER/sicherung.db.gz" ]; do
+        quelle="$(whiptail --title "$TITEL" --menu "Woher kommt die Sicherung?" 12 76 2 \
+            "ordner" "Ordner auf diesem Server (z. B. per scp kopiert)" \
+            "nas"    "Direkt vom NAS (NFS, nur lesend)" 3>&1 1>&2 2>&3)" || abbruch
+        if [ "$quelle" = "ordner" ]; then
+            pfad="$(whiptail --title "$TITEL" --inputbox "In welchem Ordner liegen die Dateien partnership_<Datum>.db.gz?" \
+                10 70 "$HEIMORDNER" 3>&1 1>&2 2>&3)" || abbruch
+            sicherung_waehlen "$pfad" || \
+                whiptail --title "$TITEL" --msgbox "In $pfad liegt keine Datei partnership_<Datum>.db.gz." 8 70
+            continue
+        fi
+        nas_server="$(whiptail --title "$TITEL" --inputbox "NFS-Server (Name oder IP des NAS):" 10 70 3>&1 1>&2 2>&3)" || abbruch
+        nas_freigabe="$(whiptail --title "$TITEL" --inputbox "Freigabe (beginnt mit /):" 10 70 3>&1 1>&2 2>&3)" || abbruch
+        nas_ordner="$(whiptail --title "$TITEL" --inputbox "Ordner auf dem NAS (wie im Browser unter Sicherung und Server):" \
+            10 70 3>&1 1>&2 2>&3)" || abbruch
+        # dieselben Regeln wie im Browser und im Hilfsskript partnership-nfs
+        if ! [[ "$nas_server" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$ && \
+                "$nas_freigabe" =~ ^/[A-Za-z0-9._/-]{0,250}$ && "$nas_ordner" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ ]]; then
+            whiptail --title "$TITEL" --msgbox "Server, Freigabe oder Ordner enthalten unerlaubte Zeichen." 8 70
+            continue
+        fi
+        NAS_PUNKT="$(mktemp -d)"
+        if mount -t nfs -o ro,soft,timeo=100,retrans=2,nosuid,nodev,noexec \
+                "$nas_server:$nas_freigabe" "$NAS_PUNKT" 2>"$WIEDER/mount.txt"; then
+            sicherung_waehlen "$NAS_PUNKT/$nas_ordner" || \
+                whiptail --title "$TITEL" --msgbox "Im Ordner $nas_ordner liegt keine Datei partnership_<Datum>.db.gz." 8 70
+            umount "$NAS_PUNKT" || true
+        else
+            whiptail --title "$TITEL" --msgbox "Das NAS ließ sich nicht einhängen:\n\n$(head -c 300 "$WIEDER/mount.txt")" 12 76
+        fi
+        rmdir "$NAS_PUNKT" 2>/dev/null || true
+        NAS_PUNKT=""
+    done
+
+    # 2. Entpacken und prüfen, ob die Datenbank in Ordnung ist
+    pruefung="$("$PY" - "$WIEDER" <<'PRUEFENDE'
+import gzip, shutil, sqlite3, sys
+ordner = sys.argv[1]
+try:
+    with gzip.open(f"{ordner}/sicherung.db.gz", "rb") as roh, open(f"{ordner}/partnership.db", "wb") as aus:
+        shutil.copyfileobj(roh, aus)
+    v = sqlite3.connect(f"file:{ordner}/partnership.db?mode=ro", uri=True)
+    if v.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+        raise sqlite3.DatabaseError
+    konten = [z[0] for z in v.execute("SELECT benutzername FROM konten ORDER BY rolle")]
+    v.execute("SELECT pruefwert FROM schluessel_pruefung WHERE id = 1").fetchone()[0]
+except (OSError, EOFError, sqlite3.DatabaseError, TypeError):
+    print("defekt")
+else:
+    print("ok " + ", ".join(konten))
+PRUEFENDE
+)"
+    if [ "${pruefung%% *}" != "ok" ]; then
+        whiptail --title "$TITEL" --msgbox "$SICHERUNG_NAME ist beschädigt oder keine Partnership-Sicherung.\n\nEs wurde nichts geändert." 10 70
+        exit 1
+    fi
+    KONTEN="${pruefung#ok }"
+
+    # 3. daten_key angeben und prüfen, ob er zur Sicherung passt
+    while true; do
+        art="$(whiptail --title "$TITEL" --menu "Wie gibst du den daten_key an?\n\nOhne den passenden Schlüssel ist die Sicherung nicht lesbar." 14 76 2 \
+            "einfuegen" "In ein verdecktes Feld einfügen (z. B. Passwort-Manager)" \
+            "datei"     "Pfad zu einer Datei angeben" 3>&1 1>&2 2>&3)" || abbruch
+        if [ "$art" = "einfuegen" ]; then
+            schluessel="$(whiptail --title "$TITEL" --passwordbox "daten_key einfügen (eine Zeile, endet meist mit =):" \
+                10 70 3>&1 1>&2 2>&3)" || abbruch
+        else
+            datei="$(whiptail --title "$TITEL" --inputbox "Pfad zur Datei mit dem daten_key:" \
+                10 70 "$HEIMORDNER/daten_key" 3>&1 1>&2 2>&3)" || abbruch
+            schluessel="$(head -n 1 "$datei" 2>/dev/null || true)"
+        fi
+        ( umask 077; printf '%s\n' "$(printf '%s' "$schluessel" | tr -d '[:space:]')" > "$WIEDER/daten_key" )
+        ergebnis="$("$PY" - "$WIEDER" <<'SCHLUESSELENDE'
+import sqlite3, sys
+from cryptography.fernet import Fernet, InvalidToken
+ordner = sys.argv[1]
+try:
+    f = Fernet(open(f"{ordner}/daten_key", "rb").read().strip())
+except ValueError:
+    print("kein Schlüssel")
+    sys.exit()
+v = sqlite3.connect(f"file:{ordner}/partnership.db?mode=ro", uri=True)
+try:
+    f.decrypt(v.execute("SELECT pruefwert FROM schluessel_pruefung WHERE id = 1").fetchone()[0])
+    print("passt")
+except InvalidToken:
+    print("passt nicht")
+SCHLUESSELENDE
+)"
+        [ "$ergebnis" = "passt" ] && break
+        if [ "$ergebnis" = "passt nicht" ]; then
+            whiptail --title "$TITEL" --msgbox "Dieser Schlüssel passt nicht zu $SICHERUNG_NAME." 8 70
+        else
+            whiptail --title "$TITEL" --msgbox "Das ist kein gültiger daten_key (oder die Datei fehlt)." 8 70
+        fi
+    done
+
+    # 4. auf Wunsch vapid_private.pem
+    VAPID="nein"
+    while whiptail --title "$TITEL" --defaultno --yesno \
+            "Hast du auch vapid_private.pem gesichert?\n\nMit ihm bleiben die Mitteilungen auf den Geräten eingeschaltet. Ohne ihn schaltet man sie auf jedem Gerät einmal neu ein." 12 70; do
+        datei="$(whiptail --title "$TITEL" --inputbox "Pfad zu vapid_private.pem:" \
+            10 70 "$HEIMORDNER/vapid_private.pem" 3>&1 1>&2 2>&3)" || abbruch
+        if openssl pkey -in "$datei" -noout 2>/dev/null; then
+            ( umask 077; cp "$datei" "$WIEDER/vapid_private.pem" )
+            VAPID="ja"
+            break
+        fi
+        whiptail --title "$TITEL" --msgbox "$datei fehlt oder ist kein privater Schlüssel." 8 70
+    done
+
+    SICHERUNG_ZEILE="Sicherung:        $SICHERUNG_NAME\nKonten:           $KONTEN\nvapid_private:    $VAPID\n"
+    whiptail --title "$TITEL" --msgbox \
+        "Die Sicherung ist in Ordnung und der Schlüssel passt.\n\n$SICHERUNG_ZEILE\nJetzt folgen Adresse, Zertifikat und Uhrzeiten. Zurückgespielt wird erst nach der letzten Bestätigung." \
+        15 76
+fi
 
 # Serveradresse
 while true; do
@@ -169,8 +336,8 @@ fi
 
 # Zusammenfassung
 whiptail --title "$TITEL" --yesno \
-    "Bitte prüfen:\n\nAdresse:          https://$ADRESSE\nZertifikat:       $ZERT_ART\nTägliches Update: $UHR_TAEGLICH Uhr\nFrage des Tages:  $UHR_FRAGE Uhr\nKartendaten:      $KARTE\n\nJetzt einrichten?" \
-    17 70 || abbruch
+    "Bitte prüfen:\n\n${SICHERUNG_ZEILE}Adresse:          https://$ADRESSE\nZertifikat:       $ZERT_ART\nTägliches Update: $UHR_TAEGLICH Uhr\nFrage des Tages:  $UHR_FRAGE Uhr\nKartendaten:      $KARTE\n\nJetzt einrichten?" \
+    20 70 || abbruch
 # --------------------------------------------- Benutzer, Ordner, Konfiguration
 
 if ! id partnership >/dev/null 2>&1; then
@@ -190,16 +357,31 @@ chmod 640 "$KONFIG"
 chown root:partnership "$KONFIG"
 echo "Einstellungen in $KONFIG gespeichert."
 
-# ------------------------------------------------ Python-Umgebung (.venv)
 
-EIGENTUEMER="$(stat -c %U "$ORDNER")"   # wem der Programmordner gehört, dem gehört auch .venv
-if [ ! -x "$ORDNER/.venv/bin/python" ]; then
-    echo "Lege .venv an ..."
-    sudo -u "$EIGENTUEMER" python3 -m venv "$ORDNER/.venv"
+# ------------------------------------------------ Sicherung zurückspielen (Teil 23a)
+
+WIEDER_STATUS=""
+if [ "$MODUS" = "wiederherstellen" ]; then
+    systemctl stop "${UNITS[@]}" 2>/dev/null || true
+    stempel="$(date +%Y-%m-%d_%H-%M-%S)"
+    # Vorhandenes wird nicht gelöscht, sondern umbenannt
+    for datei in partnership.db partnership.db-wal partnership.db-shm; do
+        if [ -f "$DATEN/$datei" ]; then
+            mv "$DATEN/$datei" "$DATEN/$datei.vor-wiederherstellung-$stempel"
+        fi
+    done
+    install -o partnership -g partnership -m 600 "$WIEDER/partnership.db" "$DATEN/partnership.db"
+    for datei in daten_key vapid_private.pem; do
+        [ -f "$WIEDER/$datei" ] || continue
+        if [ -f "$GEHEIM/$datei" ] && ! cmp -s "$GEHEIM/$datei" "$WIEDER/$datei"; then
+            mv "$GEHEIM/$datei" "$GEHEIM/$datei.vor-wiederherstellung-$stempel"
+        fi
+        install -o root -g partnership -m 640 "$WIEDER/$datei" "$GEHEIM/$datei"
+    done
+    WIEDER_STATUS="Wiederhergestellt aus $SICHERUNG_NAME."
+    echo "$WIEDER_STATUS"
 fi
-echo "Installiere Python-Pakete aus requirements.txt ..."
-sudo -u "$EIGENTUEMER" "$ORDNER/.venv/bin/pip" install -q -r "$ORDNER/requirements.txt"
-PY="$ORDNER/.venv/bin/python"
+
 # ----------------------------------------- Schlüssel (nur wenn sie fehlen)
 
 if [ ! -f "$GEHEIM/secret_key" ]; then
@@ -372,7 +554,7 @@ if [ "${NEUER_DATENSCHLUESSEL:-nein}" = "ja" ]; then
 fi
 
 whiptail --title "$TITEL" --msgbox \
-    "Fertig.\n\n$status\n$NGINX_STATUS\n$push\n$KARTE_STATUS\n\nAdresse im Browser: https://$ADRESSE\nKonten richtest du beim ersten Öffnen im Browser ein.\n\n$hinweis" \
+    "Fertig.\n\n$WIEDER_STATUS\n$status\n$NGINX_STATUS\n$push\n$KARTE_STATUS\n\nAdresse im Browser: https://$ADRESSE\nKonten richtest du beim ersten Öffnen im Browser ein.\n\n$hinweis" \
     22 78 || true
 
 echo "Fertig. https://$ADRESSE"
